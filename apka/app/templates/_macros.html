@@ -1,0 +1,36 @@
+{% macro field(name, label, form, errors, type='text', required=false, placeholder='', autocomplete='', hint='', extra='') -%}
+<div class="field{% if errors and errors.get(name) %} has-error{% endif %}">
+  <label for="f-{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  {% if type == 'textarea' %}
+    <textarea id="f-{{ name }}" name="{{ name }}" rows="5" {% if required %}required{% endif %} placeholder="{{ placeholder }}" {{ extra|safe }}>{{ form[name] or '' if form else '' }}</textarea>
+  {% else %}
+    <input id="f-{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ (form[name] or '') if form and type != 'password' else '' }}"
+      {% if required %}required{% endif %} {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+      {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %} {{ extra|safe }}>
+  {% endif %}
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {% if errors and errors.get(name) %}<small class="err">{{ errors[name] }}</small>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro nip_field(form, errors, prefix='') -%}
+<div class="field{% if errors and errors.get('nip') %} has-error{% endif %}">
+  <label for="f-nip">NIP</label>
+  <div class="input-row">
+    <input id="f-nip" name="nip" inputmode="numeric" value="{{ form['nip'] or '' if form else '' }}" placeholder="10 cyfr" data-nip>
+    <button type="button" class="btn btn-ghost" data-nip-lookup>Pobierz dane</button>
+  </div>
+  <small class="hint" data-nip-msg>Wpisz NIP i kliknij „Pobierz dane” – nazwa i adres uzupełnią się same.</small>
+  {% if errors and errors.get('nip') %}<small class="err">{{ errors['nip'] }}</small>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro status_badge(st) -%}
+<span class="badge badge-{{ st }}">{{ STATUSES.get(st, st) }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro honeypot() -%}
+<div class="hp" aria-hidden="true"><label>Strona www <input name="website" tabindex="-1" autocomplete="off"></label></div>
+{%- endmacro %}

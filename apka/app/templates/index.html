@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Zgłoś usterkę urządzenia</h1>
+  <p class="lead">Masz naklejkę z kodem QR na drukarce? Zeskanuj ją telefonem: dane urządzenia wpiszą się same,
+    wystarczy opisać problem.</p>
+  <div class="tiles">
+    <a class="tile tile-main" href="{{ url_for('public.new_order') }}">
+      <b>Nowe zlecenie</b><span>Zgłoś usterkę bez kodu QR</span>
+    </a>
+    <a class="tile" href="{{ url_for('public.status_lookup') }}">
+      <b>Status zlecenia</b><span>Sprawdź, co dzieje się ze zgłoszeniem</span>
+    </a>
+    {% if g.user %}
+    <a class="tile" href="{{ url_for('auth.account') }}">
+      <b>Moje konto</b><span>Twoje dane i zgłoszenia</span>
+    </a>
+    {% else %}
+    <a class="tile" href="{{ url_for('auth.login') }}">
+      <b>Zaloguj się</b><span>Twoje dane będą wpisywać się automatycznie</span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+<section class="how">
+  <div><b>1</b><p>Zeskanuj kod QR z naklejki na urządzeniu</p></div>
+  <div><b>2</b><p>Opisz problem i sprawdź lokalizację</p></div>
+  <div><b>3</b><p>Wyślij – dostaniesz numer zlecenia i link do statusu</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ (m.internal_no or m.serial) if m else 'Nowa maszyna' }}{% endblock %}
+{% block admin %}
+<p><a href="{{ url_for('admin.machines') }}">← Maszyny</a></p>
+<div class="grid-2">
+  <section class="card">
+    <h1>{{ (m.internal_no or m.serial) if m else 'Nowa maszyna' }}</h1>
+    <form method="post" class="stack">
+      {{ ui.csrf() }}
+      {{ ui.field('serial', 'Numer seryjny', form, errors, required=true) }}
+      <div class="grid-2 tight">
+        {{ ui.field('manufacturer', 'Producent', form, errors) }}
+        {{ ui.field('model', 'Model', form, errors) }}
+      </div>
+      {{ ui.field('internal_no', 'Nr wewnętrzny', form, errors, placeholder='np. MIEPRN674') }}
+      {{ ui.field('location', 'Lokalizacja', form, errors) }}
+      <div class="field">
+        <label for="f-client">Klient</label>
+        <select id="f-client" name="client_id">
+          <option value="">— bez klienta —</option>
+          {% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if form.client_id|string == c.id|string }}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if form.active }}> Aktywna (strona zgłoszeń działa)</label>
+      <button class="btn">Zapisz</button>
+    </form>
+  </section>
+
+  {% if m %}
+  <section class="card center">
+    <h2>Kod QR tej maszyny</h2>
+    <div class="qr">{{ qr|safe }}</div>
+    <p class="mono small"><a href="{{ url }}" target="_blank">{{ url }}</a></p>
+    <p class="actions center">
+      <a class="btn btn-ghost" href="{{ url_for('admin.machine_qr', mid=m.id) }}">Pobierz SVG</a>
+      <a class="btn btn-ghost" target="_blank" href="{{ url_for('admin.labels', id=m.id, preset='2x4', border=1) }}">Naklejka PDF</a>
+    </p>
+    <p class="muted small">Dodano {{ m.created_at }}, zmieniono {{ m.updated_at }}</p>
+  </section>
+  {% endif %}
+</div>
+
+{% if m %}
+<section class="card">
+  <h2>Zlecenia tej maszyny</h2>
+  {% if orders %}
+  <table class="table">
+    <tr><th>Numer</th><th>Data</th><th>Status</th><th>Opis</th><th>Lokalizacja</th></tr>
+    {% for o in orders %}
+    <tr>
+      <td><a href="{{ url_for('admin.order_detail', oid=o.id) }}">{{ o.number }}</a></td>
+      <td class="nowrap small">{{ o.created_at[:16] }}</td>
+      <td>{{ ui.status_badge(o.status) }}</td>
+      <td class="small">{{ o.description|truncate(90) }}</td>
+      <td class="small">{{ o.location }}{% if o.location_changed %} <span class="badge badge-przyjete">zmieniona</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Brak zleceń.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

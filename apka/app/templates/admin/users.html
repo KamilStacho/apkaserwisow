@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Użytkownicy{% endblock %}
+{% block admin %}
+<h1>Użytkownicy</h1>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>E-mail</th><th>Imię i nazwisko</th><th>Firma / NIP</th><th>Zlecenia</th><th>Klient serwisu</th><th>Admin</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.email }}</td>
+    <td>{{ u.name }}<br><span class="muted small">{{ u.phone or '' }}</span></td>
+    <td class="small">{{ u.company_name or '' }}<br><span class="mono muted">{{ u.nip or '' }}</span></td>
+    <td>{{ u.orders }}</td>
+    <td colspan="3">
+      <form method="post" class="inline-form">
+        {{ ui.csrf() }}<input type="hidden" name="uid" value="{{ u.id }}">
+        <select name="client_id">
+          <option value="">—</option>
+          {% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if u.client_id == c.id }}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <label class="check"><input type="checkbox" name="is_admin" value="1" {{ 'checked' if u.is_admin }}> admin</label>
+        <button class="btn btn-sm btn-ghost">Zapisz</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

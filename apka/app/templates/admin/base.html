@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<nav class="subnav">
+  {% set ep = request.endpoint %}
+  <a href="{{ url_for('admin.orders') }}" class="{{ 'on' if ep.startswith('admin.order') }}">Zlecenia</a>
+  <a href="{{ url_for('admin.machines') }}" class="{{ 'on' if ep.startswith('admin.machine') }}">Maszyny i naklejki QR</a>
+  <a href="{{ url_for('admin.import_machines') }}" class="{{ 'on' if ep == 'admin.import_machines' }}">Import z xlsx</a>
+  <a href="{{ url_for('admin.clients') }}" class="{{ 'on' if ep == 'admin.clients' }}">Klienci</a>
+  <a href="{{ url_for('admin.users') }}" class="{{ 'on' if ep == 'admin.users' }}">Użytkownicy</a>
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}

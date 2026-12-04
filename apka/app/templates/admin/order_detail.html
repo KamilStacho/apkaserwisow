@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ o.number }}{% endblock %}
+{% block admin %}
+<p><a href="{{ url_for('admin.orders') }}">← Zlecenia</a></p>
+<div class="row-between">
+  <h1>{{ o.number }} {{ ui.status_badge(o.status) }}</h1>
+  <span class="muted">zgłoszone {{ o.created_at }}{% if o.updated_at != o.created_at %}, zmienione {{ o.updated_at }}{% endif %}</span>
+</div>
+<div class="grid-2">
+  <section class="card">
+    <h2>Usterka</h2>
+    <p class="pre">{{ o.description }}</p>
+    <h2>Urządzenie</h2>
+    <dl class="dl">
+      <dt>Nr wewnętrzny</dt><dd><b>{{ o.internal_no or '—' }}</b></dd>
+      <dt>Model</dt><dd>{{ o.manufacturer or '' }} {{ o.model or '' }}</dd>
+      <dt>Numer seryjny</dt><dd class="mono">{{ o.serial or '—' }}</dd>
+      <dt>Lokalizacja</dt><dd>{{ o.location or '—' }}{% if o.location_changed %} <span class="badge badge-przyjete">zmieniona przez zgłaszającego</span>{% endif %}</dd>
+      {% if m %}<dt>Karta maszyny</dt><dd><a href="{{ url_for('admin.machine_edit', mid=m.id) }}">otwórz</a></dd>{% endif %}
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Zgłaszający</h2>
+    <dl class="dl">
+      <dt>Osoba</dt><dd>{{ o.contact_name or '—' }}</dd>
+      <dt>Telefon</dt><dd>{% if o.phone %}<a href="tel:{{ o.phone }}">{{ o.phone }}</a>{% else %}—{% endif %}</dd>
+      <dt>E-mail</dt><dd>{% if o.email %}<a href="mailto:{{ o.email }}">{{ o.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>Firma</dt><dd>{{ o.company_name or '—' }}</dd>
+      <dt>NIP</dt><dd>{{ o.nip or '—' }}</dd>
+      <dt>Adres</dt><dd>{{ o.address or '' }} {{ o.postal_code or '' }} {{ o.city or '' }}</dd>
+      <dt>Konto</dt><dd>{{ 'tak' if o.user_id else 'zgłoszenie bez logowania' }}</dd>
+    </dl>
+    <form method="post" class="stack">
+      {{ ui.csrf() }}
+      <div class="field">
+        <label for="f-status">Status</label>
+        <select id="f-status" name="status">
+          {% for k, v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if o.status == k }}>{{ v }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-note">Notatka (widoczna dla zgłaszającego na stronie statusu)</label>
+        <textarea id="f-note" name="admin_note" rows="3">{{ o.admin_note or '' }}</textarea>
+      </div>
+      <button class="btn">Zapisz</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

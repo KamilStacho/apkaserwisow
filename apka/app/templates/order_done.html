@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Zgłoszenie wysłane{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card done">
+  <div class="done-icon" aria-hidden="true">✓</div>
+  <h1>Zgłoszenie przyjęte</h1>
+  <p class="lead">Numer zlecenia: <b>{{ o.number }}</b></p>
+  <p>{% if o.email %}Potwierdzenie wyślemy na <b>{{ o.email }}</b>. {% endif %}Skontaktujemy się z Tobą
+    {% if o.phone %}pod numerem <b>{{ o.phone }}</b>{% else %}mailowo{% endif %}.</p>
+  {% if o.location_changed %}<p class="muted">Zapisaliśmy nową lokalizację urządzenia: {{ o.location }}.</p>{% endif %}
+  <p><a class="btn" href="{{ url_for('public.order_status', code=o.code) }}">Zobacz status zlecenia</a></p>
+  <p class="muted small">Zachowaj ten link, żeby sprawdzać status bez logowania:<br>
+    <span class="mono">{{ config.BASE_URL }}{{ url_for('public.order_status', code=o.code) }}</span></p>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Logowanie{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Zaloguj się</h1>
+<form method="post" class="card stack">
+  {{ ui.csrf() }}
+  {{ ui.field('email', 'E-mail', request.form, {}, type='email', required=true, autocomplete='username', extra='autofocus') }}
+  {{ ui.field('password', 'Hasło', {}, {}, type='password', required=true, autocomplete='current-password') }}
+  <button class="btn btn-lg">Zaloguj</button>
+</form>
+<p class="muted">Nie masz konta? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Załóż konto</a> –
+  zajmie minutę, a potem dane w zgłoszeniach wpisują się same.</p>
+{% endblock %}

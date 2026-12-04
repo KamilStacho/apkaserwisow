@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Zlecenia{% endblock %}
+{% block admin %}
+<h1>Zlecenia</h1>
+<div class="tabs">
+  {% set open_count = (counts.get('nowe', 0) + counts.get('przyjete', 0) + counts.get('w_realizacji', 0)) %}
+  <a href="?status=otwarte" class="{{ 'on' if status == 'otwarte' }}">Otwarte <b>{{ open_count }}</b></a>
+  {% for k, v in STATUSES.items() %}
+    <a href="?status={{ k }}" class="{{ 'on' if status == k }}">{{ v }} <b>{{ counts.get(k, 0) }}</b></a>
+  {% endfor %}
+  <a href="?status=wszystkie" class="{{ 'on' if status == 'wszystkie' }}">Wszystkie</a>
+</div>
+<form method="get" class="filters">
+  <input type="hidden" name="status" value="{{ status }}">
+  <input name="q" value="{{ q }}" placeholder="Szukaj: numer, SN, nr wewnętrzny, firma, osoba, lokalizacja">
+  <button class="btn btn-ghost">Szukaj</button>
+</form>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Numer</th><th>Data</th><th>Status</th><th>Urządzenie</th><th>Lokalizacja</th><th>Opis</th><th>Zgłaszający</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td class="nowrap"><a href="{{ url_for('admin.order_detail', oid=o.id) }}"><b>{{ o.number }}</b></a></td>
+      <td class="nowrap small">{{ o.created_at[:16] }}</td>
+      <td>{{ ui.status_badge(o.status) }}</td>
+      <td class="small"><b>{{ o.internal_no or '' }}</b> {{ o.model or '' }}<br><span class="mono muted">{{ o.serial or '' }}</span></td>
+      <td class="small">{{ o.location or '' }}{% if o.location_changed %} <span class="badge badge-przyjete">zmieniona</span>{% endif %}</td>
+      <td class="small">{{ o.description|truncate(80) }}</td>
+      <td class="small">{{ o.contact_name or '' }}<br><span class="muted">{{ o.company_name or '' }}</span></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Brak zleceń.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

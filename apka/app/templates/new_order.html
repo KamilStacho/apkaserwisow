@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Nowe zlecenie{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Nowe zlecenie</h1>
+{% if not g.user %}
+<p class="muted">Możesz zgłosić bez logowania. <a href="{{ url_for('auth.login', next=request.path) }}">Zaloguj się</a>
+  albo <a href="{{ url_for('auth.register') }}">załóż konto</a>, żeby dane firmy i kontaktowe wpisywały się same.</p>
+{% endif %}
+
+<form method="post" class="stack" data-remember-contact>
+  {{ ui.csrf() }}{{ ui.honeypot() }}
+
+  <section class="card stack">
+    <h2>Urządzenie</h2>
+    <div class="field{% if errors.get('serial') %} has-error{% endif %}">
+      <label for="f-serial">Numer seryjny</label>
+      <input id="f-serial" name="serial" value="{{ form['serial'] or '' if form else '' }}" data-serial-lookup autocomplete="off">
+      <small class="hint" data-serial-msg>Jeśli urządzenie jest w naszej bazie, model uzupełni się sam.</small>
+      {% if errors.get('serial') %}<small class="err">{{ errors['serial'] }}</small>{% endif %}
+    </div>
+    <div class="grid-2 tight">
+      {{ ui.field('manufacturer', 'Producent', form, errors, extra='data-machine-fill="manufacturer"') }}
+      {{ ui.field('model', 'Model', form, errors, extra='data-machine-fill="model"') }}
+    </div>
+    <div class="grid-2 tight">
+      {{ ui.field('internal_no', 'Nr wewnętrzny (jeśli jest)', form, errors, extra='data-machine-fill="internal_no"') }}
+      {{ ui.field('location', 'Lokalizacja urządzenia', form, errors, placeholder='np. hala 2, stanowisko R-29') }}
+    </div>
+    {{ ui.field('description', 'Opis problemu', form, errors, type='textarea', required=true) }}
+  </section>
+
+  <section class="card stack" data-nip-form>
+    <h2>Firma</h2>
+    {{ ui.nip_field(form, errors) }}
+    {{ ui.field('company_name', 'Nazwa firmy lub imię i nazwisko', form, errors, extra='data-nip-fill="name"',
+                hint='Niewymagane, jeśli urządzenie jest w naszej bazie.') }}
+    {{ ui.field('address', 'Adres', form, errors, extra='data-nip-fill="address"') }}
+    <div class="grid-2 tight">
+      {{ ui.field('postal_code', 'Kod pocztowy', form, errors, placeholder='00-000', extra='data-nip-fill="postal_code"') }}
+      {{ ui.field('city', 'Miejscowość', form, errors, extra='data-nip-fill="city"') }}
+    </div>
+  </section>
+
+  <section class="card stack">
+    <h2>Osoba do kontaktu</h2>
+    {{ ui.field('contact_name', 'Imię i nazwisko', form, errors, required=true, autocomplete='name') }}
+    <div class="grid-2 tight">
+      {{ ui.field('phone', 'Telefon', form, errors, type='tel', autocomplete='tel', placeholder='123 456 789') }}
+      {{ ui.field('email', 'E-mail', form, errors, type='email', autocomplete='email') }}
+    </div>
+    {% if not g.user %}<label class="check"><input type="checkbox" data-remember checked> Zapamiętaj moje dane na tym urządzeniu</label>{% endif %}
+  </section>
+
+  <button class="btn btn-lg">Wyślij zgłoszenie</button>
+</form>
+{% endblock %}

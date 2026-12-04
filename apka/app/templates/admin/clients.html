@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Klienci{% endblock %}
+{% block admin %}
+<div class="grid-2">
+  <section class="card">
+    <h1>Klienci</h1>
+    <table class="table">
+      <tr><th>Nazwa</th><th>NIP</th><th>Miasto</th><th>Maszyny</th><th>Konta</th></tr>
+      {% for c in clients %}
+      <tr>
+        <td><a href="{{ url_for('admin.clients', cid=c.id) }}">{{ c.name }}</a></td>
+        <td class="mono small">{{ c.nip or '' }}</td>
+        <td class="small">{{ c.city or '' }}</td>
+        <td><a href="{{ url_for('admin.machines', client=c.id) }}">{{ c.machines }}</a></td>
+        <td>{{ c.users }}</td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="muted">Brak klientów.</td></tr>{% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>{{ 'Edytuj: ' ~ edit.name if edit else 'Dodaj klienta' }}</h2>
+    <form method="post" class="stack" data-nip-form>
+      {{ ui.csrf() }}
+      {{ ui.nip_field(form, errors) }}
+      {{ ui.field('name', 'Nazwa (np. KIRCHHOFF MIELEC)', form, errors, required=true, extra='data-nip-fill="name"') }}
+      {{ ui.field('address', 'Adres', form, errors, extra='data-nip-fill="address"') }}
+      <div class="grid-2 tight">
+        {{ ui.field('postal_code', 'Kod pocztowy', form, errors, extra='data-nip-fill="postal_code"') }}
+        {{ ui.field('city', 'Miejscowość', form, errors, extra='data-nip-fill="city"') }}
+      </div>
+      <p class="muted small">Jedna firma może mieć kilku klientów (np. osobno każdy zakład z tym samym NIP), wtedy nazwę zmień na własną.</p>
+      <div class="actions">
+        <button class="btn">Zapisz</button>
+        {% if edit %}<a class="btn btn-ghost" href="{{ url_for('admin.clients') }}">Anuluj</a>{% endif %}
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

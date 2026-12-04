@@ -1,0 +1,3 @@
+Lokalne konto testowe administratora
+E-mail: admin@serwis.test
+Haslo: R8K_opQMFNL7KSwX

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Rejestracja{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Załóż konto</h1>
+<p class="muted">Po zalogowaniu dane firmy i kontaktowe będą automatycznie wpisywane w każdym zgłoszeniu.</p>
+<form method="post" class="stack">
+  {{ ui.csrf() }}
+  <section class="card stack">
+    <h2>Logowanie</h2>
+    {{ ui.field('email', 'E-mail', form, errors, type='email', required=true, autocomplete='email') }}
+    <div class="grid-2 tight">
+      {{ ui.field('password', 'Hasło', {}, errors, type='password', required=true, autocomplete='new-password', hint='Co najmniej 8 znaków.') }}
+      {{ ui.field('password2', 'Powtórz hasło', {}, errors, type='password', required=true, autocomplete='new-password') }}
+    </div>
+  </section>
+  <section class="card stack">
+    <h2>Dane kontaktowe</h2>
+    {{ ui.field('name', 'Imię i nazwisko', form, errors, required=true, autocomplete='name') }}
+    {{ ui.field('phone', 'Telefon', form, errors, type='tel', autocomplete='tel', placeholder='123 456 789') }}
+  </section>
+  <section class="card stack" data-nip-form>
+    <h2>Firma <span class="muted small">(opcjonalnie)</span></h2>
+    {{ ui.nip_field(form, errors) }}
+    {{ ui.field('company_name', 'Nazwa firmy', form, errors, extra='data-nip-fill="name"') }}
+    {{ ui.field('address', 'Adres', form, errors, extra='data-nip-fill="address"') }}
+    <div class="grid-2 tight">
+      {{ ui.field('postal_code', 'Kod pocztowy', form, errors, placeholder='00-000', extra='data-nip-fill="postal_code"') }}
+      {{ ui.field('city', 'Miejscowość', form, errors, extra='data-nip-fill="city"') }}
+    </div>
+  </section>
+  <button class="btn btn-lg">Załóż konto</button>
+</form>
+{% endblock %}

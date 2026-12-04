@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Status zlecenia{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1>Status zlecenia</h1>
+<form method="post" class="card stack">
+  {{ ui.csrf() }}
+  {{ ui.field('number', 'Numer zlecenia', request.form, {}, required=true, placeholder='Z/2026/0001') }}
+  {{ ui.field('contact', 'E-mail lub telefon podany w zgłoszeniu', request.form, {}, required=true) }}
+  <button class="btn">Sprawdź</button>
+</form>
+{% if g.user %}<p class="muted">Twoje zgłoszenia znajdziesz też w <a href="{{ url_for('auth.account') }}">Moim koncie</a>.</p>{% endif %}
+{% endblock %}

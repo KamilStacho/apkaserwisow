@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Import maszyn{% endblock %}
+{% block admin %}
+<div class="grid-2">
+  <section class="card">
+    <h1>Import maszyn z pliku xlsx</h1>
+    <p class="muted">Każda maszyna z pliku dostaje własną stronę zgłoszenia z wpisanymi danymi i kodem QR.
+      Maszyny są rozpoznawane po numerze seryjnym. Ponowny import aktualizuje dane, a adres strony (i wydrukowany QR) się nie zmienia.</p>
+    <form method="post" enctype="multipart/form-data" class="stack">
+      {{ ui.csrf() }}
+      <div class="field">
+        <label for="f-file">Plik .xlsx <span class="req">*</span></label>
+        <input id="f-file" type="file" name="file" accept=".xlsx,.xlsm" required>
+      </div>
+      <div class="field">
+        <label for="f-client">Przypisz maszyny do klienta</label>
+        <select id="f-client" name="client_id">
+          <option value="">— nie zmieniaj / bez klienta —</option>
+          {% for c in clients %}<option value="{{ c.id }}">{{ c.name }}{% if c.city %} ({{ c.city }}){% endif %}</option>{% endfor %}
+        </select>
+        <small class="hint">Dane klienta trafiają do zgłoszeń z tych maszyn, więc zgłaszający nie wpisuje firmy.
+          Brakuje klienta? <a href="{{ url_for('admin.clients') }}">Dodaj go</a> (NIP uzupełni resztę).</small>
+      </div>
+      <label class="check"><input type="checkbox" name="overwrite_location" value="1">
+        Nadpisz lokalizację istniejących maszyn wartością z pliku</label>
+      <small class="hint">Domyślnie lokalizacja z pliku trafia tylko do nowych maszyn i tych bez lokalizacji,
+        bo zgłaszający mogli ją już poprawić.</small>
+      <button class="btn">Importuj</button>
+    </form>
+  </section>
+
+  <section class="card">
+    {% if result %}
+      <h2>Wynik importu: {{ result.filename }}</h2>
+      <div class="stats">
+        <div><b>{{ result.stats.added }}</b><span>dodane</span></div>
+        <div><b>{{ result.stats.updated }}</b><span>zaktualizowane</span></div>
+        <div><b>{{ result.stats.unchanged }}</b><span>bez zmian</span></div>
+      </div>
+      <p class="muted">Wierszy z numerem seryjnym: {{ result.total }}. Rozpoznane kolumny: {{ result.columns|join(', ') }}.</p>
+      {% if result.errors %}
+        <h3>Uwagi</h3>
+        <ul class="small">{% for e in result.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      {% endif %}
+      <p><a class="btn" href="{{ url_for('admin.machines') }}">Przejdź do maszyn i naklejek QR</a></p>
+    {% else %}
+      <h2>Jaki format pliku?</h2>
+      <p>Pierwszy arkusz, wiersz nagłówków z kolumnami (kolejność dowolna):</p>
+      <table class="table small">
+        <tr><th>Kolumna</th><th>Rozpoznawane nagłówki</th></tr>
+        <tr><td>Numer seryjny <span class="req">*</span></td><td>Numer seryjny, Nr seryjny, SN, serialnumber</td></tr>
+        <tr><td>Producent</td><td>Producent, Marka, device.company_name</td></tr>
+        <tr><td>Model</td><td>Model, device.product_name</td></tr>
+        <tr><td>Nr wewnętrzny</td><td>Nr wewnętrzny, device.friendly_name</td></tr>
+        <tr><td>Lokalizacja</td><td>Lokalizacja (STOI), Lokalizacja, STOI</td></tr>
+      </table>
+      <p class="muted small">Pasuje do pliku <code>drukarki_lokalizacje.xlsx</code> i do eksportu ustawień drukarek Zebra.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
