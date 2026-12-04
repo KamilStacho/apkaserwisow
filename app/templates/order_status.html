@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ o.number }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="row-between">
+    <h1>{{ o.number }}</h1>
+    {{ ui.status_badge(o.status) }}
+  </div>
+  {% set steps = ['nowe', 'przyjete', 'w_realizacji', 'zakonczone'] %}
+  {% if o.status != 'anulowane' %}
+  <ol class="progress">
+    {% for s in steps %}<li class="{{ 'done' if steps.index(o.status) >= loop.index0 }}">{{ STATUSES[s] }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+  {% if o.admin_note %}<div class="flash flash-info"><b>Informacja z serwisu:</b> {{ o.admin_note }}</div>{% endif %}
+  <dl class="dl">
+    <dt>Zgłoszone</dt><dd>{{ o.created_at[:16] }}</dd>
+    <dt>Urządzenie</dt><dd>{{ o.internal_no or '' }} {{ o.manufacturer or '' }} {{ o.model or '' }}</dd>
+    <dt>Numer seryjny</dt><dd class="mono">{{ o.serial or '—' }}</dd>
+    <dt>Lokalizacja</dt><dd>{{ o.location or '—' }}</dd>
+    <dt>Opis</dt><dd class="pre">{{ o.description }}</dd>
+  </dl>
+</section>
+{% endblock %}
